@@ -1,20 +1,26 @@
+
 import React, { useState } from 'react';
-import { X, MapPin, Home, Phone, Send } from 'lucide-react';
+import { X, MapPin, Home, Phone, Send, User } from 'lucide-react';
 import { motion as MotionOriginal, AnimatePresence } from 'framer-motion';
 import { PHONE_NUMBERS } from '../constants';
+import { useCart } from '../context/CartContext';
 
 const motion = MotionOriginal as any;
 
 interface OrderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  itemName: string;
-  itemPrice: string | number;
+  // Optional single item props
+  itemName?: string;
+  itemPrice?: string | number;
+  isCartCheckout?: boolean;
 }
 
-const OrderModal: React.FC<OrderModalProps> = ({ isOpen, onClose, itemName, itemPrice }) => {
+const OrderModal: React.FC<OrderModalProps> = ({ isOpen, onClose, itemName, itemPrice, isCartCheckout }) => {
+  const { items, cartTotal, clearCart } = useCart();
   const [formData, setFormData] = useState({
     name: '',
+    fatherName: '',
     phone: '',
     city: '',
     village: '',
@@ -31,11 +37,23 @@ const OrderModal: React.FC<OrderModalProps> = ({ isOpen, onClose, itemName, item
     // Format the phone number (remove dashes, ensure international format)
     const restaurantNumber = PHONE_NUMBERS[0].replace(/-/g, '').replace(/^0/, '92');
     
+    let orderDetails = '';
+    let totalPrice = 0;
+
+    if (isCartCheckout) {
+        orderDetails = items.map(i => `• ${i.quantity}x ${i.name} ${i.variantLabel ? `(${i.variantLabel})` : ''} - Rs. ${i.price * i.quantity}`).join('%0A');
+        totalPrice = cartTotal;
+    } else {
+        orderDetails = `• 1x ${itemName} - Rs. ${itemPrice}`;
+        totalPrice = Number(itemPrice);
+    }
+
     const message = `*NEW ORDER ALERT* 🛒%0A%0A` +
-      `*Item:* ${itemName}%0A` +
-      `*Price:* Rs. ${itemPrice}%0A%0A` +
+      `*Order Details:*%0A${orderDetails}%0A` +
+      `*Total Amount:* Rs. ${totalPrice}%0A%0A` +
       `*Delivery Details:* 📍%0A` +
       `*Name:* ${formData.name}%0A` +
+      `*Father Name:* ${formData.fatherName}%0A` +
       `*Phone:* ${formData.phone}%0A` +
       `*City:* ${formData.city}%0A` +
       `*Village/Area:* ${formData.village}%0A` +
@@ -44,6 +62,9 @@ const OrderModal: React.FC<OrderModalProps> = ({ isOpen, onClose, itemName, item
     const whatsappUrl = `https://wa.me/${restaurantNumber}?text=${message}`;
     
     window.open(whatsappUrl, '_blank');
+    if (isCartCheckout) {
+        clearCart();
+    }
     onClose();
   };
 
@@ -63,13 +84,15 @@ const OrderModal: React.FC<OrderModalProps> = ({ isOpen, onClose, itemName, item
             initial={{ scale: 0.95, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            className="relative bg-brand-darker border border-brand-orange/20 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
+            className="relative bg-brand-darker border border-brand-orange/20 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
           >
             {/* Header */}
-            <div className="bg-brand-orange/10 p-4 border-b border-white/10 flex justify-between items-center">
+            <div className="bg-brand-orange/10 p-4 border-b border-white/10 flex justify-between items-center sticky top-0 bg-brand-darker/95 backdrop-blur z-10">
               <div>
                 <h3 className="text-xl font-bold text-brand-orange font-heading">Complete Your Order</h3>
-                <p className="text-xs text-gray-400">{itemName}</p>
+                <p className="text-xs text-gray-400">
+                    {isCartCheckout ? `${items.length} items in cart` : itemName}
+                </p>
               </div>
               <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
                 <X size={24} />
@@ -80,15 +103,34 @@ const OrderModal: React.FC<OrderModalProps> = ({ isOpen, onClose, itemName, item
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Your Name</label>
-                <input 
-                  required
-                  type="text" 
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Enter your name"
-                  className="w-full bg-black/30 border border-white/10 rounded-lg p-3 text-white focus:border-brand-orange focus:outline-none transition-colors"
-                />
+                <div className="relative">
+                    <User className="absolute left-3 top-3 text-gray-500" size={18} />
+                    <input 
+                    required
+                    type="text" 
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Enter your name"
+                    className="w-full bg-black/30 border border-white/10 rounded-lg p-3 pl-10 text-white focus:border-brand-orange focus:outline-none transition-colors"
+                    />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-400 uppercase mb-1">Father's Name</label>
+                <div className="relative">
+                    <User className="absolute left-3 top-3 text-gray-500" size={18} />
+                    <input 
+                    required
+                    type="text" 
+                    name="fatherName"
+                    value={formData.fatherName}
+                    onChange={handleChange}
+                    placeholder="Enter father's name"
+                    className="w-full bg-black/30 border border-white/10 rounded-lg p-3 pl-10 text-white focus:border-brand-orange focus:outline-none transition-colors"
+                    />
+                </div>
               </div>
 
               <div>

@@ -2,6 +2,7 @@
 import { Deal, MenuItem, VideoContent } from './types';
 
 export const PHONE_NUMBERS = [
+  "0307-9490721",
   "052-4641383",
   "0300-1453210",
   "0307-8737534",

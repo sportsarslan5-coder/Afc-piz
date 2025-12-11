@@ -1,3 +1,4 @@
+
 export interface PriceVariant {
   label: string;
   price: number;
@@ -29,4 +30,14 @@ export interface VideoContent {
   description: string;
   thumbnail: string;
   videoUrl: string; // Placeholder for actual video source or embed
+}
+
+export interface CartItem {
+  cartId: string;
+  id: string;
+  name: string;
+  price: number;
+  image: string;
+  variantLabel?: string;
+  quantity: number;
 }

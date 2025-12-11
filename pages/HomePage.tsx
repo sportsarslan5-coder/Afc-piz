@@ -33,7 +33,7 @@ const HomePage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="text-brand-orange font-bold tracking-widest uppercase mb-4 block">Welcome to Community Bites</span>
+            <span className="text-brand-orange font-bold tracking-widest uppercase mb-4 block">Welcome to AFC Pizza Shop</span>
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 font-heading">
               TASTE THAT <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-orange to-red-600">UNITES US</span>
             </h1>

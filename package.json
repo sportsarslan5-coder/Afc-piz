@@ -1,5 +1,5 @@
 {
-  "name": "community-bites---afc-pizza",
+  "name": "afc-pizza-shop",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,7 +13,8 @@
     "react-router-dom": "^7.9.6",
     "framer-motion": "^12.23.24",
     "react-dom": "^19.2.0",
-    "lucide-react": "^0.555.0"
+    "lucide-react": "^0.555.0",
+    "@google/genai": "^1.33.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

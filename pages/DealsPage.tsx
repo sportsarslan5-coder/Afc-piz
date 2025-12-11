@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+
+import React from 'react';
 import { DEALS } from '../constants';
 import { motion as MotionOriginal } from 'framer-motion';
-import OrderModal from '../components/OrderModal';
-import { ShoppingBag } from 'lucide-react';
+import { Plus, ShoppingBag } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 // Fix missing types for framer-motion
 const motion = MotionOriginal as any;
 
 const DealsPage = () => {
-  const [selectedDeal, setSelectedDeal] = useState<{name: string, price: number} | null>(null);
+  const { addToCart } = useCart();
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -46,22 +47,15 @@ const DealsPage = () => {
               </div>
               
               <button 
-                onClick={() => setSelectedDeal({ name: deal.name, price: deal.price })}
+                onClick={() => addToCart(deal)}
                 className="w-full flex items-center justify-center gap-2 bg-brand-light/10 hover:bg-brand-orange hover:text-brand-darker text-white py-3 rounded-lg font-bold transition-all"
               >
-                <ShoppingBag size={18} /> Order This Deal
+                <Plus size={18} /> Add Deal to Cart
               </button>
             </div>
           </motion.div>
         ))}
       </div>
-
-      <OrderModal 
-        isOpen={!!selectedDeal}
-        onClose={() => setSelectedDeal(null)}
-        itemName={selectedDeal?.name || ''}
-        itemPrice={selectedDeal?.price || 0}
-      />
     </div>
   );
 };
